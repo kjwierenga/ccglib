@@ -18,6 +18,11 @@ project adheres to [Semantic Versioning](http://semver.org/).
   is in alphabetical order. Code must use the enumerator names; hardcoded
   integers would now mean something else.
 
+### Fixed
+
+- Fix HIP build with ROCm 7.2 by using the mock FP4 and FP6 types on all HIP
+  versions, because the vendor headers cannot be included together there
+
 ## \[0.2.1\] - 2026-04-28
 
 - Let CMake install libraries and header files ([#57](https://github.com/nlesc-recruit/ccglib/pull/57)

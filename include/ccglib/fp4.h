@@ -12,9 +12,11 @@
 // RTX PRO 6000 Blackwell (sm_120).
 
 #if defined(__HIP__)
-#if HIP_VERSION_MAJOR < 7
-// FP4 support was added in HIP 7.0, see tag history at
-// https://github.com/ROCm/clr/blob/rocm-7.0.0/hipamd/include/hip/amd_detail/amd_hip_fp4.h
+// FP4 GEMM is not supported on AMD GPUs, so the vendor type from HIP 7 is not
+// needed and the mock type is used for all HIP versions. The vendor headers
+// are also troublesome: in ROCm 7.2 hip_fp4.h and hip_fp6.h cannot be included
+// in the same translation unit (redefinition of half_to_f16), and the names of
+// the conversion functions differ between ROCm versions.
 
 #ifndef CCGLIB_MOCK_FP4_TYPE
 #define CCGLIB_MOCK_FP4_TYPE
@@ -29,9 +31,6 @@ struct __hip_fp4_e2m1 {
 };
 
 #endif // CCGLIB_MOCK_FP4_TYPE
-#else
-#include <hip/hip_fp4.h>
-#endif
 #else
 // cuda_runtime_api.h defines CUDART_VERSION and the __host__/__device__
 // annotations and exists on all CUDA versions.
@@ -77,9 +76,6 @@ struct fp4_e2m1 {
 #if defined(CCGLIB_MOCK_FP4_TYPE)
     static_cast<void>(value);
     return 0;
-#elif defined(__HIP__)
-    return static_cast<unsigned char>(
-        __hip_cvt_float_to_fp4(value, __HIP_E2M1, hipSatfinite) << 2);
 #else
     return static_cast<unsigned char>(
         __nv_cvt_float_to_fp4(value, __NV_E2M1, cudaRoundNearest) << 2);
@@ -91,9 +87,6 @@ struct fp4_e2m1 {
 #if defined(CCGLIB_MOCK_FP4_TYPE)
     static_cast<void>(container);
     return 0.0f;
-#elif defined(__HIP__)
-    return static_cast<float>(
-        __hip_cvt_fp4_to_halfraw(container >> 2, __HIP_E2M1));
 #else
     return __half2float(__nv_cvt_fp4_to_halfraw(container >> 2, __NV_E2M1));
 #endif

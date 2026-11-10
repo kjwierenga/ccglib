@@ -10,9 +10,8 @@
 // on an NVIDIA RTX PRO 6000 Blackwell (sm_120).
 
 #if defined(__HIP__)
-#if HIP_VERSION_MAJOR < 7
-// FP6 support was added in HIP 7.0, see tag history at
-// https://github.com/ROCm/clr/blob/rocm-7.0.0/hipamd/include/hip/amd_detail/amd_hip_fp6.h
+// FP6 GEMM is not supported on AMD GPUs, so the vendor types from HIP 7 are not
+// needed and the mock types are used for all HIP versions, see fp4.h.
 
 #ifndef CCGLIB_MOCK_FP6_TYPE
 #define CCGLIB_MOCK_FP6_TYPE
@@ -33,9 +32,6 @@ CCGLIB_HIP_DEFINE_MOCK_FP6_TYPE(fp6_e3m2);
 #undef CCGLIB_HIP_DEFINE_MOCK_FP6_TYPE
 
 #endif // CCGLIB_MOCK_FP6_TYPE
-#else
-#include <hip/hip_fp6.h>
-#endif
 
 using fp6_e2m3 = __hip_fp6_e2m3;
 using fp6_e3m2 = __hip_fp6_e3m2;
