@@ -8,6 +8,7 @@ from kernel_tuner.observers.pmt import PMTObserver
 import numpy as np
 import os
 import re
+import subprocess
 
 try:
     import ncu_metrics
@@ -85,6 +86,24 @@ def parse_args():
     )
 
     return parser.parse_args()
+
+
+def hiprtc_include_options():
+    """Return the include options that HIPRTC needs to compile the kernels
+
+    HIPRTC does not search the ROCm include directory or the resource directory
+    of clang. The kernels need both (hip/hip_bfloat16.h and limits.h).
+    """
+    rocm_path = os.environ.get("ROCM_PATH", "/opt/rocm")
+    options = [f"-I{rocm_path}/include"]
+    try:
+        resource_dir = subprocess.check_output(
+            [f"{rocm_path}/llvm/bin/clang++", "-print-resource-dir"], text=True
+        ).strip()
+        options.append(f"-isystem{resource_dir}/include")
+    except (OSError, subprocess.CalledProcessError):
+        print("Could not find the clang resource directory of ROCm")
+    return options
 
 
 if __name__ == "__main__":
@@ -315,6 +334,8 @@ if __name__ == "__main__":
         f"-I{ccglib_dir}/include/ccglib/common",
         "-std=c++17",
     ]
+    if backend == "hip":
+        compiler_options.extend(hiprtc_include_options())
 
     def restrict(*args, **kwargs):
         param_names = list(tune_params.keys())
