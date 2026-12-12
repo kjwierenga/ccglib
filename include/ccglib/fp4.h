@@ -21,12 +21,13 @@
 #ifndef CCGLIB_MOCK_FP4_TYPE
 #define CCGLIB_MOCK_FP4_TYPE
 
-// Mock of the vendor type __hip_fp4_e2m1 for toolchains without FP4 support.
+// Mock of the vendor type __hip_fp4_e2m1. It has another name, because HIPRTC
+// already defines the vendor type (ROCm 10) and a second definition is an error.
 // Like the FP8 mocks, it carries no values.
-struct __hip_fp4_e2m1 {
+struct ccglib_hip_fp4_e2m1 {
   char x;
-  __host__ __device__ __hip_fp4_e2m1() : x(0) {}
-  __host__ __device__ explicit __hip_fp4_e2m1(float) {}
+  __host__ __device__ ccglib_hip_fp4_e2m1() : x(0) {}
+  __host__ __device__ explicit ccglib_hip_fp4_e2m1(float) {}
   __host__ __device__ explicit operator float() const { return 0.0f; }
 };
 

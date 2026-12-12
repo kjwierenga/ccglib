@@ -19,10 +19,10 @@
 // Helper to define mock HIP FP6 types for toolchains without FP6 support.
 // Like the FP8 mocks, they carry no values.
 #define CCGLIB_HIP_DEFINE_MOCK_FP6_TYPE(TYPE_NAME)                             \
-  struct __hip_##TYPE_NAME {                                                   \
+  struct ccglib_hip_##TYPE_NAME {                                              \
     char x;                                                                    \
-    __host__ __device__ __hip_##TYPE_NAME() : x(0) {}                          \
-    __host__ __device__ explicit __hip_##TYPE_NAME(float) {}                   \
+    __host__ __device__ ccglib_hip_##TYPE_NAME() : x(0) {}                     \
+    __host__ __device__ explicit ccglib_hip_##TYPE_NAME(float) {}              \
     __host__ __device__ explicit operator float() const { return 0.0f; }       \
   }
 
@@ -33,8 +33,8 @@ CCGLIB_HIP_DEFINE_MOCK_FP6_TYPE(fp6_e3m2);
 
 #endif // CCGLIB_MOCK_FP6_TYPE
 
-using fp6_e2m3 = __hip_fp6_e2m3;
-using fp6_e3m2 = __hip_fp6_e3m2;
+using fp6_e2m3 = ccglib_hip_fp6_e2m3;
+using fp6_e3m2 = ccglib_hip_fp6_e3m2;
 
 #else
 // cuda_runtime_api.h defines CUDART_VERSION and the __host__/__device__
