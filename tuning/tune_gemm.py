@@ -106,6 +106,23 @@ def hiprtc_include_options():
     return options
 
 
+def hip_pmt_sensor(device_id):
+    """Return the name of the PMT sensor to use for an AMD GPU
+
+    PMT can be built with ROCm-SMI (rocm) or with AMD SMI (amdsmi). ROCm 10.1 has
+    no ROCm-SMI, so the PMT of that version has the amdsmi sensor only.
+    """
+    import pmt
+
+    for name in ("rocm", "amdsmi"):
+        try:
+            if pmt.create(name, device_id) is not None:
+                return name
+        except Exception:
+            pass
+    raise RuntimeError("PMT has no rocm or amdsmi sensor. Build PMT with build_pmt.sh rocm or amdsmi.")
+
+
 if __name__ == "__main__":
     args = parse_args()
 
@@ -285,8 +302,8 @@ if __name__ == "__main__":
     observers = []
     if observer_type == "pmt":
         if backend == "hip":
-            sensor_name = "rocm"
             device_id = os.environ.get("ROCR_VISIBLE_DEVICES", 0)
+            sensor_name = hip_pmt_sensor(device_id)
         else:
             sensor_name = "nvidia"
             device_id = 0
